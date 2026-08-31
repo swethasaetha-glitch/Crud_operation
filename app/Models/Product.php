@@ -19,5 +19,14 @@ class Product extends Model
         'description',
         'price',
         'quantity',
+        'category_id',
     ];
+
+    /**
+     * Get the category that owns the product.
+     */
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
 }

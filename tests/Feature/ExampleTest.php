@@ -9,10 +9,10 @@ class ExampleTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_application_redirects_root_to_products(): void
+    public function test_root_redirects_to_dashboard(): void
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/products');
+        $response->assertRedirect('/dashboard');
     }
 }

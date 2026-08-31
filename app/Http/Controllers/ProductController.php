@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
     /**
-     * Display a listing of the products.
+     * Display a listing of the products with category relationship.
      */
     public function index()
     {
-        $products = Product::latest()->get();
+        $products = Product::with('category')->latest()->get();
         return view('products.index', compact('products'));
     }
 
@@ -21,7 +22,9 @@ class ProductController extends Controller
      */
     public function create()
     {
-        return view('products.create');
+        // Only active categories should be displayed in the dropdown
+        $categories = Category::where('status', 'Active')->orderBy('name')->get();
+        return view('products.create', compact('categories'));
     }
 
     /**
@@ -31,6 +34,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
             'quantity'    => 'required|integer|min:0',
             'description' => 'nullable|string',
@@ -47,7 +51,13 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        return view('products.edit', compact('product'));
+        // Fetch active categories (and include current category if inactive)
+        $categories = Category::where('status', 'Active')
+            ->orWhere('id', $product->category_id)
+            ->orderBy('name')
+            ->get();
+
+        return view('products.edit', compact('product', 'categories'));
     }
 
     /**
@@ -57,6 +67,7 @@ class ProductController extends Controller
     {
         $validated = $request->validate([
             'name'        => 'required|string|max:255',
+            'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
             'quantity'    => 'required|integer|min:0',
             'description' => 'nullable|string',
